@@ -11,6 +11,7 @@ import log from "electron-log";
 import { getLanguageModelProviders } from "../shared/language_model_helpers";
 import { LanguageModelProvider } from "../ipc_types";
 import { createDyadEngine } from "./llm_engine_provider";
+import { createClaudeCodeModel } from "../providers/claude_code_adapter";
 
 import { LM_STUDIO_BASE_URL } from "./lm_studio_utils";
 
@@ -241,6 +242,17 @@ function getRegularModelClient(
       return {
         modelClient: {
           model: provider(model.name),
+        },
+        backupModelClients: [],
+      };
+    }
+    case "claudecode": {
+      // Claude Code uses local CLI - no API key needed
+      const claudeCodeModel = createClaudeCodeModel(model.name);
+      return {
+        modelClient: {
+          model: claudeCodeModel,
+          builtinProviderId: providerId,
         },
         backupModelClients: [],
       };

@@ -89,6 +89,7 @@
     "@ai-sdk/openai-compatible": "^0.2.13",
     "@biomejs/biome": "^1.9.4",
     "@dyad-sh/supabase-management-js": "v1.0.0",
+    "@instantlyeasy/claude-code-sdk-ts": "^0.3.3",
     "@monaco-editor/react": "^4.7.0-rc.0",
     "@neondatabase/api-client": "^2.1.0",
     "@openrouter/ai-sdk-provider": "^0.4.5",

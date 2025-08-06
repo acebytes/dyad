@@ -162,6 +162,22 @@ export const MODEL_OPTIONS: Record<string, ModelOption[]> = {
       contextWindow: 1_000_000,
     },
   ],
+  claudecode: [
+    {
+      name: "claude-3-5-sonnet-20241022",
+      displayName: "Claude 3.5 Sonnet",
+      description: "Via local Claude Code - no API key required",
+      maxOutputTokens: 8_000,
+      contextWindow: 200_000,
+    },
+    {
+      name: "claude-3-5-haiku-20241022",
+      displayName: "Claude 3.5 Haiku",
+      description: "Via local Claude Code - no API key required",
+      maxOutputTokens: 8_000,
+      contextWindow: 200_000,
+    },
+  ],
 };
 
 export const PROVIDER_TO_ENV_VAR: Record<string, string> = {
@@ -224,6 +240,10 @@ const LOCAL_PROVIDERS: Record<
   },
   lmstudio: {
     displayName: "LM Studio",
+    hasFreeTier: true,
+  },
+  claudecode: {
+    displayName: "Claude Code",
     hasFreeTier: true,
   },
 };

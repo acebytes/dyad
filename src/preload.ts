@@ -77,6 +77,8 @@ const validInvokeChannels = [
   "supabase:unset-app-project",
   "local-models:list-ollama",
   "local-models:list-lmstudio",
+  "claude-code:list-models",
+  "claude-code:check-installation",
   "window:minimize",
   "window:maximize",
   "window:close",

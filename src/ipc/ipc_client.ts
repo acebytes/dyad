@@ -865,6 +865,15 @@ export class IpcClient {
     return response?.models || [];
   }
 
+  public async listClaudeCodeModels(): Promise<LocalModel[]> {
+    const response = await this.ipcRenderer.invoke("claude-code:list-models");
+    return response?.models || [];
+  }
+
+  public async checkClaudeCodeInstallation(): Promise<{ installed: boolean; version?: string }> {
+    return await this.ipcRenderer.invoke("claude-code:check-installation");
+  }
+
   // Listen for deep link events
   public onDeepLinkReceived(
     callback: (data: DeepLinkData) => void,

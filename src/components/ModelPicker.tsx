@@ -19,6 +19,7 @@ import {
 import { useEffect, useState } from "react";
 import { useLocalModels } from "@/hooks/useLocalModels";
 import { useLocalLMSModels } from "@/hooks/useLMStudioModels";
+import { useClaudeCodeModels } from "@/hooks/useClaudeCodeModels";
 import { useLanguageModelsByProviders } from "@/hooks/useLanguageModelsByProviders";
 
 import { LocalModel } from "@/ipc/ipc_types";
@@ -57,13 +58,23 @@ export function ModelPicker() {
     loadModels: loadLMStudioModels,
   } = useLocalLMSModels();
 
+  // Claude Code Models Hook
+  const {
+    models: claudeCodeModels,
+    loading: claudeCodeLoading,
+    error: claudeCodeError,
+    isInstalled: claudeCodeInstalled,
+    loadModels: loadClaudeCodeModels,
+  } = useClaudeCodeModels();
+
   // Load models when the dropdown opens
   useEffect(() => {
     if (open) {
       loadOllamaModels();
       loadLMStudioModels();
+      loadClaudeCodeModels();
     }
-  }, [open, loadOllamaModels, loadLMStudioModels]);
+  }, [open, loadOllamaModels, loadLMStudioModels, loadClaudeCodeModels]);
 
   // Get display name for the selected model
   const getModelDisplayName = () => {
@@ -79,6 +90,13 @@ export function ModelPicker() {
         lmStudioModels.find(
           (model: LocalModel) => model.modelName === selectedModel.name,
         )?.displayName || selectedModel.name // Fallback to path if not found
+      );
+    }
+    if (selectedModel.provider === "claudecode") {
+      return (
+        claudeCodeModels.find(
+          (model: LocalModel) => model.modelName === selectedModel.name,
+        )?.displayName || selectedModel.name
       );
     }
 
@@ -305,11 +323,105 @@ export function ModelPicker() {
             <div className="flex flex-col items-start">
               <span>Local models</span>
               <span className="text-xs text-muted-foreground">
-                LM Studio, Ollama
+                Claude Code, LM Studio, Ollama
               </span>
             </div>
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent className="w-56">
+            {/* Claude Code Models SubMenu */}
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger
+                disabled={claudeCodeLoading && claudeCodeModels.length === 0}
+                className="w-full font-normal"
+              >
+                <div className="flex flex-col items-start">
+                  <span>Claude Code</span>
+                  {claudeCodeLoading ? (
+                    <span className="text-xs text-muted-foreground">
+                      Loading...
+                    </span>
+                  ) : claudeCodeError ? (
+                    <span className="text-xs text-red-500">Error loading</span>
+                  ) : !claudeCodeInstalled ? (
+                    <span className="text-xs text-muted-foreground">
+                      Not installed
+                    </span>
+                  ) : claudeCodeModels.length === 0 ? (
+                    <span className="text-xs text-muted-foreground">
+                      None available
+                    </span>
+                  ) : (
+                    <span className="text-xs text-muted-foreground">
+                      {claudeCodeModels.length} models
+                    </span>
+                  )}
+                </div>
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className="w-56">
+                <DropdownMenuLabel>Claude Code Models</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+
+                {claudeCodeLoading && claudeCodeModels.length === 0 ? (
+                  <div className="text-xs text-center py-2 text-muted-foreground">
+                    Loading models...
+                  </div>
+                ) : claudeCodeError ? (
+                  <div className="px-2 py-1.5 text-sm text-red-600">
+                    <div className="flex flex-col">
+                      <span>Error loading models</span>
+                      <span className="text-xs text-muted-foreground">
+                        {claudeCodeError.message}
+                      </span>
+                    </div>
+                  </div>
+                ) : !claudeCodeInstalled ? (
+                  <div className="px-2 py-1.5 text-sm">
+                    <div className="flex flex-col">
+                      <span>Claude Code not installed</span>
+                      <span className="text-xs text-muted-foreground">
+                        Install from claude.ai/code
+                      </span>
+                    </div>
+                  </div>
+                ) : claudeCodeModels.length === 0 ? (
+                  <div className="px-2 py-1.5 text-sm">
+                    <div className="flex flex-col">
+                      <span>No models available</span>
+                      <span className="text-xs text-muted-foreground">
+                        Check Claude Code installation
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  claudeCodeModels.map((model: LocalModel) => (
+                    <DropdownMenuItem
+                      key={`claudecode-${model.modelName}`}
+                      className={
+                        selectedModel.provider === "claudecode" &&
+                        selectedModel.name === model.modelName
+                          ? "bg-secondary"
+                          : ""
+                      }
+                      onClick={() => {
+                        onModelSelect({
+                          name: model.modelName,
+                          provider: "claudecode",
+                        });
+                        setOpen(false);
+                      }}
+                    >
+                      <div className="flex flex-col">
+                        <span>{model.displayName}</span>
+                        <span className="text-xs text-muted-foreground">
+                          No API key required
+                        </span>
+                      </div>
+                    </DropdownMenuItem>
+                  ))
+                )}
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+
             {/* Ollama Models SubMenu */}
             <DropdownMenuSub>
               <DropdownMenuSubTrigger
